@@ -64,8 +64,10 @@ cd android
 
 ## About
 
-The C++ code was written originally for achieving STC programming on Android. Five years later, I revisited these
-old things, and consolidated them into a single project. Sources:
+The C++ code was written in 2021 originally for achieving STC programming on Android. Five years later, I revisited these
+old things and decided to consolidate them into a single project.
+
+Sources:
 - https://github.com/bczhc/cpp/tree/066e0c5a6dad6415a888db0600cead5cc2747572/app/stc_flash
 - https://github.com/bczhc/some-tools/tree/6c1b969318e08f729ca7bc73cab2208f1cacd758/app/src/main/cpp/src/stc_flash
 - https://github.com/bczhc/some-tools/tree/6c1b969318e08f729ca7bc73cab2208f1cacd758/app/src/main/java/pers/zhc/tools/stcflash
