@@ -5,35 +5,15 @@
 #include <iostream>
 #include "stc_flash/stc_flash_lib.h"
 #include "stc_flash/serial_linux.h"
+#include "cli_parser.hpp"
 
 using namespace std;
 using namespace bczhc;
 
-String getPort() {
-    String platform;
-#ifdef _WIN32
-    platform = "win32";
-#endif
-#ifdef __APPLE__
-    platform = "darwin";
-#endif
+int main() {
+    auto opts = parse_cli();
 
-    if (platform.equals("win32")) {
-        return "COM3";
-    } else if (platform.equals("darwin")) {
-        return "/dev/tty.usbserial";
-    }
-    return "/dev/ttyUSB0";
-}
-
-int main(int argc, char **argv) {
-    String name = File::getFileName(argv[0]);
-    if (argc != 2 || (String::equal(argv[1], "--help") || String::equal(argv[1], "-h"))) {
-        cout << "Usage: " << name.getCString() << " <hex-file-path>" << endl;
-        return 0;
-    }
-
-    class CB : public EchoCallback {
+    class LogPrinter: public EchoCallback {
     public:
         void print(const char *s) override {
             cout << s;
@@ -42,15 +22,21 @@ int main(int argc, char **argv) {
         void flush() override {
             cout.flush();
         }
-    } callback;
+    } log_printer;
 
     int status = 1;
     try {
-        SerialLinux serialImpl(getPort().getCString());
-        status = run(argv[1], &callback, &serialImpl);
+        SerialLinux serial_impl(opts->port);
+        status = run(*opts, &log_printer, &serial_impl);
     } catch (const String &e) {
         cerr << e.getCString() << endl;
-        return status;
+        goto end;
+    } catch (const Exception &e) {
+        cerr << e.what() << endl;
+        goto end;
     }
+
+    end:
+    free_opts(opts);
     return status;
 }

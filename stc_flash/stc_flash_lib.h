@@ -20,6 +20,7 @@
 #include <cassert>
 #include <cmath>
 #include "serial.h"
+#include "opts.h"
 
 using namespace bczhc;
 
@@ -31,7 +32,7 @@ namespace bczhc {
         virtual void flush() = 0;
     };
 
-    int run(const String &hexFile, EchoCallback *echoCallback, Serial *serialImpl);
+    int run(Opts &opts, EchoCallback *echoCallback, Serial *serialImpl);
 }
 
 #endif //BCZHC_STC_FLASH_LIB_H

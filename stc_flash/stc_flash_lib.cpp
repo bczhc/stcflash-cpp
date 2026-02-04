@@ -1072,52 +1072,56 @@ void program(Programmer &prog, Code &code, NonableBoolean erase_eeprom = Nonable
     prog.terminate();
 }
 
-int bczhc::run(const String &hexFile, EchoCallback *echoCallback, Serial *serialImpl) {
+int bczhc::run(Opts &opts, EchoCallback *echoCallback, Serial *serialImpl) {
     echo = echoCallback;
     struct Opt {
-        uint32_t aispbaud = 4800;
+        uint32_t aispbaud{};
         NonableString aispmagic = NonableString(nullptr, true);
         NonableBoolean erase_eeprom = NonableBoolean(false);
-        InputStream *image = nullptr;
-        uint32_t lowbaud = 2400;
-        bool not_erase_eeprom = false;
-        String port = nullptr;
+        InputStream *image{};
+        uint32_t lowbaud{};
+        bool not_erase_eeprom{};
+        String port{};
         NonableString protocol = NonableString("auto");
-        int verbose = 0;
-        int loglevel = 0;
-    } opts;
+        int loglevel{};
+    } py_opts;
 
-    opts.port = serialImpl->getPortName();
+    auto image_filename = opts.image;
+    py_opts.aispbaud = opts.aispbaud;
+    py_opts.aispmagic = NonableString(opts.aispmagic, opts.aispmagic == nullptr);
+    py_opts.erase_eeprom = NonableBoolean(opts.erase_eeprom);
+    if (opts.image != nullptr) {
+        py_opts.image = new InputStream(String(opts.image));
+    }
+    py_opts.lowbaud = opts.lowbaud;
+    py_opts.not_erase_eeprom = opts.not_erase_eeprom;
+    py_opts.port = serialImpl->getPortName();
+    py_opts.protocol = chooseProtocol(opts.protocol);
+    opts.loglevel = Logging::combination[min(2, opts.loglevel)];
 
-    const String &filename = hexFile;
-    opts.image = new InputStream(filename);
-
-    opts.loglevel = Logging::combination[min(2, opts.verbose)];
-    opts.protocol = chooseProtocol(opts.protocol.val.getCString());
-
-    if (!opts.erase_eeprom.val && !opts.not_erase_eeprom) {
-        opts.erase_eeprom.isNone = true;
+    if (!py_opts.erase_eeprom.val && !py_opts.not_erase_eeprom) {
+        py_opts.erase_eeprom.isNone = true;
     }
 
-    logging.basicConfig(opts.loglevel);
+    logging.basicConfig(py_opts.loglevel);
 
     Code code(Array<uchar>(0));
-    if (opts.image != nullptr) {
-        Code localCode = readToBytes(*opts.image);
-        opts.image->close();
-        delete opts.image;
-        String extension = File::getExtension(filename);
+    if (py_opts.image != nullptr) {
+        Code localCode = readToBytes(*py_opts.image);
+        py_opts.image->close();
+        delete py_opts.image;
+        String extension = File::getExtension(image_filename);
         if (extension.equals("hex") || extension.equals("ihx")) {
             localCode = hex2bin(localCode);
         }
         code.val = localCode.val;
     } else
         code.isNone = true;
-    echoPrint("Connect to %s at baudrate %d\n", opts.port.getCString(), opts.lowbaud);
+    echoPrint("Connect to %s at baudrate %d\n", py_opts.port.getCString(), py_opts.lowbaud);
     Serial &conn = *serialImpl;
-    conn.setSpeed(opts.lowbaud);
-    if (!opts.aispmagic.isNone) autoisp(conn, opts.aispbaud, opts.aispmagic);
-    Programmer programmer(conn, opts.protocol);
-    program(programmer, code, opts.erase_eeprom);
+    conn.setSpeed(py_opts.lowbaud);
+    if (!py_opts.aispmagic.isNone) autoisp(conn, py_opts.aispbaud, py_opts.aispmagic);
+    Programmer programmer(conn, py_opts.protocol);
+    program(programmer, code, py_opts.erase_eeprom);
     return 0;
 }
