@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.29)
+cmake_minimum_required(VERSION 3.10.0)
 project(stcflash_cpp)
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)

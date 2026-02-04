@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.29)
+cmake_minimum_required(VERSION 3.10.0)
 project(stc_flash_lib)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -13,7 +13,7 @@ add_library(bczhc_lib STATIC
         mylib/utf8.cpp
 )
 
-add_library(stc_flash_lib SHARED
+add_library(stc_flash_lib STATIC
         serial_linux.cpp
         stc_flash_lib.cpp
 )

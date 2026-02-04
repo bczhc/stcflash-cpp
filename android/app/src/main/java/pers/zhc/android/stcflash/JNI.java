@@ -7,5 +7,9 @@ public class JNI {
         void flush();
     }
 
+    static {
+        System.loadLibrary("stc_flash_jni");
+    }
+
     public static native void burn(String portPath, String hexFilePath, JNIInterface jniInterface, EchoCallback echoCallback);
 }

@@ -10,6 +10,7 @@ import android.hardware.usb.UsbManager
 import android.os.Bundle
 import android.widget.CompoundButton
 import android.widget.EditText
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import com.hoho.android.usbserial.driver.UsbSerialPort
@@ -20,7 +21,7 @@ import pers.zhc.android.stcflash.utils.RequestCode
 import pers.zhc.android.stcflash.utils.ToastUtils
 import pers.zhc.android.stcflash.utils.registerReceiverCompat
 
-class FlashMainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity() {
     companion object {
         private const val ACTION_USB_PERMISSION = "pers.zhc.tools.USB_PERMISSION"
     }
@@ -46,21 +47,21 @@ class FlashMainActivity : AppCompatActivity() {
 
                             val availableDrivers = UsbSerialProber.getDefaultProber().findAllDrivers(usbManager)
                             if (availableDrivers.isEmpty()) {
-                                ToastUtils.show(this@FlashMainActivity, getString(R.string.empty_driver))
+                                ToastUtils.show(this@MainActivity, getString(R.string.empty_driver))
                                 setSwitchChecked(false)
                                 return@apply
                             }
                             val usbSerialDriver = availableDrivers[0]
                             val connection = usbManager.openDevice(usbSerialDriver.device)
                             if (connection == null) {
-                                ToastUtils.show(this@FlashMainActivity, getString(R.string.null_connection))
+                                ToastUtils.show(this@MainActivity, getString(R.string.null_connection))
                                 setSwitchChecked(false)
                                 return@apply
                             }
 
                             port = usbSerialDriver.ports[0]
                             if (port == null) {
-                                ToastUtils.show(this@FlashMainActivity, getString(R.string.null_port))
+                                ToastUtils.show(this@MainActivity, getString(R.string.null_port))
                                 setSwitchChecked(false)
                                 return@apply
                             }
@@ -84,7 +85,7 @@ class FlashMainActivity : AppCompatActivity() {
 
     private fun registerUsbReceiver() {
         permissionIntent =
-            PendingIntent.getBroadcast(this, RequestCode.REQUEST_USB_PERMISSION, Intent(ACTION_USB_PERMISSION), 0)
+            PendingIntent.getBroadcast(this, RequestCode.REQUEST_USB_PERMISSION, Intent(ACTION_USB_PERMISSION), PendingIntent.FLAG_IMMUTABLE)
         val filter = IntentFilter(ACTION_USB_PERMISSION)
         registerReceiverCompat(usbReceiver, filter)
     }
