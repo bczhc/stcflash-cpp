@@ -11,7 +11,7 @@
 #pragma clang diagnostic ignored "-Wunknown-pragmas"
 #pragma ide diagnostic ignored "LocalValueEscapesScope"
 
-JNIEXPORT void JNICALL Java_pers_zhc_tools_jni_JNI_00024StcFlash_burn
+JNIEXPORT void JNICALL Java_pers_zhc_android_stcflash_JNI_burn
         (JNIEnv *env, jclass, jstring portNameJS, jstring hexFilePathS, jobject jniInterface, jobject echoCallback) {
     class CB : public EchoCallback {
     private:
@@ -41,9 +41,21 @@ JNIEXPORT void JNICALL Java_pers_zhc_tools_jni_JNI_00024StcFlash_burn
             env->DeleteLocalRef(cls);
         }
     } cb(env, echoCallback);
+
+    auto showException = [](JNIEnv *env, EchoCallback &cb, const char *msg) {
+        cb.print(msg), cb.flush();
+        jniLog(env, "jni exception", msg);
+        jclass exceptionClass = env->FindClass("java/lang/RuntimeException");
+
+        String javaExceptionMsg = "JNI error: ";
+        javaExceptionMsg += msg;
+        env->ThrowNew(exceptionClass, javaExceptionMsg.getCString());
+        env->DeleteLocalRef(exceptionClass);
+    };
+
     try {
         const char *hexFilePath = env->GetStringUTFChars(hexFilePathS, nullptr);
-        const char* portNameCS = env->GetStringUTFChars(portNameJS, nullptr);
+        const char *portNameCS = env->GetStringUTFChars(portNameJS, nullptr);
         String portName = portNameCS;
         serial::SerialJNI serialImpl(env, jniInterface, portName);
 
@@ -60,13 +72,9 @@ JNIEXPORT void JNICALL Java_pers_zhc_tools_jni_JNI_00024StcFlash_burn
         env->ReleaseStringUTFChars(hexFilePathS, hexFilePath);
         env->ReleaseStringUTFChars(portNameJS, portNameCS);
     } catch (const String &e) {
-        cb.print(e.getCString()), cb.flush();
-        jniLog(env, "jni exception", e.getCString());
-        jclass exceptionClass = env->FindClass("java/lang/RuntimeException");
-        String msg = "JNI error: ";
-        msg += e;
-        env->ThrowNew(exceptionClass, msg.getCString());
-        env->DeleteLocalRef(exceptionClass);
+        showException(env, cb, e.getCString());
+    } catch (const Exception &e) {
+        showException(env, cb, e.what());
     }
 }
 
