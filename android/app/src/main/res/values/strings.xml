@@ -1,3 +1,15 @@
 <resources>
     <string name="app_name">STC Flash</string>
+    <string name="connect">Connect</string>
+    <string name="hex_file_path">Hex file path</string>
+    <string name="pick_file">Pick file</string>
+    <string name="stc_program_btn">Program</string>
+    <string name="please_wait_until_burning_finished">Please wait until burning finished</string>
+    <string name="connected">Connected.</string>
+    <string name="empty_driver">Empty driver!</string>
+    <string name="null_connection">Null connection!</string>
+    <string name="null_port">Null port!</string>
+    <string name="permission_denied">Permission denied</string>
+    <string name="null_device">Null device!</string>
+    <string name="please_connect_first">Please connect to the driver first</string>
 </resources>
