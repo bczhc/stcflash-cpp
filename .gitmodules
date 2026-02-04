@@ -1,0 +1,3 @@
+[submodule "stc_flash/mylib"]
+	path = stc_flash/mylib
+	url = https://github.com/bczhc/cpp
