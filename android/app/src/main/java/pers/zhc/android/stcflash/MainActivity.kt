@@ -7,10 +7,10 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
+import android.os.Build
 import android.os.Bundle
 import android.widget.CompoundButton
 import android.widget.EditText
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import com.hoho.android.usbserial.driver.UsbSerialPort
@@ -31,7 +31,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var usbManager: UsbManager
     private var port: UsbSerialPort? = null
     private var device: UsbDevice? = null
-    private lateinit var permissionIntent: PendingIntent
     private var burning = false
     private lateinit var switchListener: CompoundButton.OnCheckedChangeListener
     private lateinit var hexFilePathET: EditText
@@ -84,17 +83,36 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun registerUsbReceiver() {
-        permissionIntent =
-            PendingIntent.getBroadcast(this, RequestCode.REQUEST_USB_PERMISSION, Intent(ACTION_USB_PERMISSION), PendingIntent.FLAG_IMMUTABLE)
         val filter = IntentFilter(ACTION_USB_PERMISSION)
-        registerReceiverCompat(usbReceiver, filter)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(usbReceiver, filter, Context.RECEIVER_EXPORTED)
+        } else {
+            registerReceiver(usbReceiver, filter)
+        }
     }
 
     private fun requestUsbPermission() {
         val values = usbManager.deviceList.values
         if (values.isNotEmpty()) {
             val firstDevice = values.first()
-            usbManager.requestPermission(firstDevice, permissionIntent)
+
+            val pi = run {
+                val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+                } else {
+                    PendingIntent.FLAG_UPDATE_CURRENT
+                }
+
+                PendingIntent.getBroadcast(
+                    this, RequestCode.REQUEST_USB_PERMISSION, Intent(ACTION_USB_PERMISSION).apply {
+                        putExtra(UsbManager.EXTRA_DEVICE, firstDevice)
+                        `package` = this@MainActivity.packageName
+                    },
+                    flags
+                )
+            }
+
+            usbManager.requestPermission(firstDevice, pi)
         }
     }
 
