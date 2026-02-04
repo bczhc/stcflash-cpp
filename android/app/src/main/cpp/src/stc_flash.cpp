@@ -64,6 +64,8 @@ JNIEXPORT void JNICALL Java_pers_zhc_android_stcflash_JNI_burn
         hexFilePathCloned[strlen(hexFilePath)] = 0;
 
         Opts opts{};
+        opts.aispbaud = 4800;
+        opts.lowbaud = 2400;
         opts.image = hexFilePathCloned;
         // it will read serialImpl->getPortName()
         opts.port = nullptr;

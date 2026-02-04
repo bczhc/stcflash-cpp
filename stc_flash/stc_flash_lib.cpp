@@ -90,6 +90,7 @@ using Code = NonableArray<uchar>;
 using NonableInt = TypeWithNone<int>;
 
 TypeWithNone<String> chooseProtocol(const char *protocolOrigin) {
+    if (protocolOrigin == nullptr) protocolOrigin = "auto";
     if (String::equal("89", protocolOrigin)) return NonableString(PROTOCOL_89);
     if (String::equal("12c5a", protocolOrigin)) return NonableString(PROTOCOL_12C5A);
     if (String::equal("12c52", protocolOrigin)) return NonableString(PROTOCOL_12C52);

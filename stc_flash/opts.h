@@ -12,15 +12,15 @@ extern "C" {
 #include <stdint.h>
 #define bool int
 struct Opts {
-    uint32_t aispbaud{4800};
-    char *aispmagic{};
-    bool erase_eeprom{};
-    char *image{};
-    uint32_t lowbaud{2400};
-    bool not_erase_eeprom{};
-    char *port{};
-    char *protocol{};
-    int loglevel{};
+    uint32_t aispbaud;
+    char *aispmagic;
+    bool erase_eeprom;
+    char *image;
+    uint32_t lowbaud;
+    bool not_erase_eeprom;
+    char *port;
+    char *protocol;
+    int loglevel;
 };
 
 #ifdef __cplusplus
