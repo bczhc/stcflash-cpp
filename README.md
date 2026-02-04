@@ -4,7 +4,7 @@ stcflash-cpp
 A command line programmer for STC 8051/8052 microcontroller.
 
 This is a C++ port of https://github.com/laborer/stcflash, plus an Android app which enables one to program STC
-chips via Android OTG.
+chips on Android via OTG.
 
 ---
 
@@ -51,9 +51,16 @@ Meanwhile, power on the STC chip, and... it's done.
 
 ## Android
 
-Screenshot
+### Buliding
 
-TODO
+```shell
+cd android
+./gradlew asD
+```
+
+**Screenshot:**
+
+<img width="400px" src="https://github.com/user-attachments/assets/45f2f504-4cc6-4cf2-b520-7cce81ceaf76"/>
 
 ## About
 
