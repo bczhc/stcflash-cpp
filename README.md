@@ -51,7 +51,25 @@ Meanwhile, power on the STC chip, and... it's done.
 
 ## Android
 
-### Buliding
+### Configuring
+
+1. Create `config.toml` under the Android project root. You can modify as needed.
+
+   ```toml
+   [ndk]
+   targets = ["arm64-v8a-21"]
+   build_type = "release"
+   ```
+   
+2. Create `local.properties` under the Android project root. This is an example. Change them to paths of valid toolchain.
+
+   ```properties
+   sdk.dir=/home/bczhc/bin/AndroidSdk
+   ndk.dir=/mnt/nvme/AndroidSdk/ndk/25.1.8937393
+   cmake-bin.dir=/mnt/nvme/AndroidSdk/cmake/3.22.1/bin
+   ```
+
+### Building
 
 ```shell
 cd android
