@@ -15,4 +15,6 @@
     <string name="program_size_tv">Program size: %1$d bytes</string>
     <string name="please_select_the_file_tv">Please select a hex program file</string>
     <string name="please_select_file_first">Please select a file first</string>
+    <string name="disconnected_btn_label">Disconnected</string>
+    <string name="connected_btn_label">Connected</string>
 </resources>

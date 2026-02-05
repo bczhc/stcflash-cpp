@@ -44,26 +44,21 @@ class MainActivity : AppCompatActivity() {
                     if (intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)) {
                         device = intent.getParcelableExtra(UsbManager.EXTRA_DEVICE)
                         device.apply {
-                            ToastUtils.show(context, R.string.connected)
-
                             val availableDrivers = UsbSerialProber.getDefaultProber().findAllDrivers(usbManager)
                             if (availableDrivers.isEmpty()) {
                                 ToastUtils.show(this@MainActivity, getString(R.string.empty_driver))
-                                setSwitchChecked(false)
                                 return@apply
                             }
                             val usbSerialDriver = availableDrivers[0]
                             val connection = usbManager.openDevice(usbSerialDriver.device)
                             if (connection == null) {
                                 ToastUtils.show(this@MainActivity, getString(R.string.null_connection))
-                                setSwitchChecked(false)
                                 return@apply
                             }
 
                             port = usbSerialDriver.ports[0]
                             if (port == null) {
                                 ToastUtils.show(this@MainActivity, getString(R.string.null_port))
-                                setSwitchChecked(false)
                                 return@apply
                             }
                             port!!.open(connection)
@@ -74,6 +69,9 @@ class MainActivity : AppCompatActivity() {
                                 UsbSerialPort.PARITY_NONE
                             )
                             serialPool = SerialPool(port!!)
+
+                            connectSwitch.text = getString(R.string.connected_btn_label)
+                            setSwitchChecked(true)
                         }
                     } else {
                         setSwitchChecked(false)
@@ -81,6 +79,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
+            connectSwitch.isEnabled = true
         }
     }
 
@@ -90,22 +89,23 @@ class MainActivity : AppCompatActivity() {
     private val internalHexPath = File(Application.filesDir, "a.hex")
     private var hexPath: File? = null
 
-    private val openFileLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == RESULT_OK) {
-            val uri = result.data?.data
-            if (uri != null) {
-                val stream = contentResolver.openInputStream(uri) ?: return@registerForActivityResult
-                internalHexPath.outputStream().apply {
-                    stream.copyTo(this)
-                    flush()
-                    close()
+    private val openFileLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                val uri = result.data?.data
+                if (uri != null) {
+                    val stream = contentResolver.openInputStream(uri) ?: return@registerForActivityResult
+                    internalHexPath.outputStream().apply {
+                        stream.copyTo(this)
+                        flush()
+                        close()
+                    }
+                    val hexSize = internalHexPath.readBytes().size
+                    programSizeTv.text = getString(R.string.program_size_tv, hexSize)
+                    hexPath = internalHexPath
                 }
-                val hexSize = internalHexPath.readBytes().size
-                programSizeTv.text = getString(R.string.program_size_tv, hexSize)
-                hexPath = internalHexPath
             }
         }
-    }
 
     private fun registerUsbReceiver() {
         val filter = IntentFilter(ACTION_USB_PERMISSION)
@@ -176,13 +176,16 @@ class MainActivity : AppCompatActivity() {
 
         switchListener = CompoundButton.OnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
+                setSwitchChecked(false)
+                connectSwitch.isEnabled = false
+
                 usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
                 requestUsbPermission()
 
                 val deviceList = usbManager.deviceList
                 if (deviceList.size <= 0) {
                     ToastUtils.show(this, R.string.null_device)
-                    setSwitchChecked(false)
+                    connectSwitch.isEnabled = true
                     return@OnCheckedChangeListener
                 }
             } else {
@@ -191,6 +194,7 @@ class MainActivity : AppCompatActivity() {
                 } catch (_: Exception) {
                 }
                 port = null
+                connectSwitch.text = getString(R.string.disconnected_btn_label)
             }
         }
 
