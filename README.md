@@ -51,6 +51,8 @@ Meanwhile, power on the STC chip, and... it's done.
 
 ## Android
 
+First `cd` to `./android` folder.
+
 ### Configuring
 
 1. Create `config.toml` under the Android project root. You can modify as needed.
@@ -72,7 +74,6 @@ Meanwhile, power on the STC chip, and... it's done.
 ### Building
 
 ```shell
-cd android
 ./gradlew asD
 ```
 
