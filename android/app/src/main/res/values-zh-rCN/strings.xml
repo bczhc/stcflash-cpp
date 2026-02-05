@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">STC Flash</string>
+    <string name="connect">连接</string>
+    <string name="hex_file_path">Hex文件路径</string>
+    <string name="pick_file">选择文件</string>
+    <string name="stc_program_btn">烧录</string>
+    <string name="please_wait_until_burning_finished">请等待烧录完成</string>
+    <string name="connected">已连接。</string>
+    <string name="empty_driver">未找到驱动！</string>
+    <string name="null_connection">空连接！</string>
+    <string name="null_port">空端口！</string>
+    <string name="permission_denied">权限拒绝。</string>
+    <string name="null_device">未找到设备！</string>
+    <string name="please_connect_first">请先连接</string>
+    <string name="program_size_tv">程序大小：%1$d字节</string>
+    <string name="please_select_the_file_tv">请选择Hex程序文件</string>
+    <string name="please_select_file_first">请先选择程序文件</string>
+    <string name="disconnected_btn_label">未连接</string>
+    <string name="connected_btn_label">已连接</string>
+</resources>
