@@ -15,18 +15,13 @@
         android:layout_gravity="center"
         android:text="@string/connect"/>
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/hex_file_path_et"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="@string/hex_file_path"
-            android:inputType="text"
-            tools:ignore="Autofill"/>
-    </com.google.android.material.textfield.TextInputLayout>
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/please_select_the_file_tv"
+        android:layout_gravity="center"
+        android:id="@+id/program_size_tv"
+        />
 
     <Button
         android:id="@+id/pick_file_btn"

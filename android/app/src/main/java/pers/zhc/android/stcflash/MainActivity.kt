@@ -10,7 +10,8 @@ import android.hardware.usb.UsbManager
 import android.os.Build
 import android.os.Bundle
 import android.widget.CompoundButton
-import android.widget.EditText
+import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import com.hoho.android.usbserial.driver.UsbSerialPort
@@ -19,13 +20,14 @@ import pers.zhc.android.stcflash.databinding.StcFlashActivityBinding
 import pers.zhc.android.stcflash.utils.Common
 import pers.zhc.android.stcflash.utils.RequestCode
 import pers.zhc.android.stcflash.utils.ToastUtils
-import pers.zhc.android.stcflash.utils.registerReceiverCompat
+import java.io.File
 
 class MainActivity : AppCompatActivity() {
     companion object {
         private const val ACTION_USB_PERMISSION = "pers.zhc.tools.USB_PERMISSION"
     }
 
+    private lateinit var programSizeTv: TextView
     private lateinit var serialPool: SerialPool
     private lateinit var connectSwitch: SwitchCompat
     private lateinit var usbManager: UsbManager
@@ -33,8 +35,8 @@ class MainActivity : AppCompatActivity() {
     private var device: UsbDevice? = null
     private var burning = false
     private lateinit var switchListener: CompoundButton.OnCheckedChangeListener
-    private lateinit var hexFilePathET: EditText
 
+    @Suppress("DEPRECATION")
     private val usbReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action == ACTION_USB_PERMISSION) {
@@ -82,6 +84,29 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * We access files through SAF. After a file is chosen, copy it to this path first for later access.
+     */
+    private val internalHexPath = File(Application.filesDir, "a.hex")
+    private var hexPath: File? = null
+
+    private val openFileLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val uri = result.data?.data
+            if (uri != null) {
+                val stream = contentResolver.openInputStream(uri) ?: return@registerForActivityResult
+                internalHexPath.outputStream().apply {
+                    stream.copyTo(this)
+                    flush()
+                    close()
+                }
+                val hexSize = internalHexPath.readBytes().size
+                programSizeTv.text = getString(R.string.program_size_tv, hexSize)
+                hexPath = internalHexPath
+            }
+        }
+    }
+
     private fun registerUsbReceiver() {
         val filter = IntentFilter(ACTION_USB_PERMISSION)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -122,16 +147,17 @@ class MainActivity : AppCompatActivity() {
         val bindings = StcFlashActivityBinding.inflate(layoutInflater)
         setContentView(bindings.root)
         connectSwitch = bindings.connectSwitch
-        hexFilePathET = bindings.hexFilePathEt
         val burnBtn = bindings.burnBtn
         val callbackET = bindings.callbackEt
         val pickFileBtn = bindings.pickFileBtn
+        programSizeTv = bindings.programSizeTv
 
         pickFileBtn.setOnClickListener {
-            /*val intent = Intent(this, FilePicker::class.java)
-            intent.putExtra("option", FilePicker.PICK_FILE)
-            startActivityFromChild(this, intent, RequestCode.START_ACTIVITY_0)*/
-            ToastUtils.show(this, "Unimplemented. Please fill the path input above manually.")
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+            }
+            openFileLauncher.launch(intent)
         }
 
         val echoCallback = object : JNI.EchoCallback {
@@ -179,11 +205,14 @@ class MainActivity : AppCompatActivity() {
                     }
                     return@Thread
                 }
-                val hexFilePath = hexFilePathET.text.toString()
+                hexPath ?: run {
+                    ToastUtils.show(this@MainActivity, R.string.please_select_file_first)
+                    return@Thread
+                }
                 val jniInterface = JNIInterface(port, serialPool)
                 try {
                     burning = true
-                    JNI.burn(device!!.deviceName, hexFilePath, jniInterface, echoCallback)
+                    JNI.burn(device!!.deviceName, hexPath!!.path, jniInterface, echoCallback)
                     burning = false
                 } catch (e: Exception) {
                     Common.showException(e, this)
@@ -207,13 +236,5 @@ class MainActivity : AppCompatActivity() {
             serialPool.stop()
         }
         super.finish()
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (data != null) {
-            val picked = data.getStringExtra("result") ?: return
-            hexFilePathET.setText(picked)
-        }
     }
 }

@@ -2,7 +2,7 @@
     <string name="app_name">STC Flash</string>
     <string name="connect">Connect</string>
     <string name="hex_file_path">Hex file path</string>
-    <string name="pick_file">Pick file</string>
+    <string name="pick_file">Select file</string>
     <string name="stc_program_btn">Program</string>
     <string name="please_wait_until_burning_finished">Please wait until burning finished</string>
     <string name="connected">Connected.</string>
@@ -12,4 +12,7 @@
     <string name="permission_denied">Permission denied</string>
     <string name="null_device">Null device!</string>
     <string name="please_connect_first">Please connect to the driver first</string>
+    <string name="program_size_tv">Program size: %1$d bytes</string>
+    <string name="please_select_the_file_tv">Please select a hex program file</string>
+    <string name="please_select_file_first">Please select a file first</string>
 </resources>
