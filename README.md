@@ -10,6 +10,8 @@ chips on Android via OTG.
 
 ## CLI
 
+The CLI parser part is written in Rust. Rust toolchains requires to be available.
+
 ### Building
 
 ```shell
@@ -63,7 +65,7 @@ First `cd` to `./android` folder.
    build_type = "release"
    ```
    
-2. Create `local.properties` under the Android project root. This is an example. Change them to paths of valid toolchain.
+2. Create `local.properties` under the Android project root. This is an example. Change them to paths of valid toolchains.
 
    ```properties
    sdk.dir=/home/bczhc/bin/AndroidSdk
